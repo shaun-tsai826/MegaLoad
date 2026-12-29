@@ -91,7 +91,7 @@
 - 影片畫質用 `-f bv*+ba/b` 搭配 `-S res:N,ext:mp4:m4a` 選擇，**不要用 `[height<=N]` 過濾**：`res` 以短邊計算，直式影片（Instagram 等）才會正確；過濾也會排除高度未知的格式，導致 `Requested format is not available`。`parse_video` 的可用畫質同樣以短邊 `min(width, height)` 判斷。Instagram 只提供 VP9，部分播放器（Windows 內建播放器、舊版 QuickTime）可能無法播放。
 - 影像與音訊分開下載，進度會從 0% 跑到 100% **兩次**；階段 3 決定不合併，改為偵測進度重新起算並在卡片上標示「（第 N 段）」（`DownloadTask.segment`）。
 - 取消時在 Unix 上送 SIGTERM，因為 PyInstaller 單檔版收到 SIGKILL 會留下孤兒子程序繼續下載（已實測）。Windows 上直接呼叫 `kill()`，**尚未在 Windows 驗證**是否會留下子程序。取消後 `.part` 檔會保留，供重試時續傳。
-- 尚未驗證：`parse_video` 給格式正確但不存在的影片網址時的錯誤顯示（tasks.md 的 6. Checkpoint 因此還沒勾；`select_folder` 已在階段 3 的檢查點驗證）。
+- 2026-12-29：tasks.md 的 6. Checkpoint 已勾選。格式正確但不存在的 YouTube 網址，yt-dlp 回傳 `This video is unavailable`（exit 1），會歸類為 `YtDlpError`（畫面上的顯示未另外目視確認）；`select_folder` 已在階段 3 的檢查點驗證。
 
 **階段 2 已完成（2026-10-17，已合併回 `main`）**：`urlInput`、`downloadTask`、`history` stores 與 `useTauriEvents`（在 `App.vue` 掛載，含 `download://cancelled`）。11. Checkpoint 已在 App 中實測：進度會送進 store，完成後會寫入歷史。
 - `utils/appError.ts`：`toAppError()` 正規化 `invoke` 的錯誤；`describeError()` 產生與 Rust `#[error(...)]` 一致的中文訊息（command 錯誤的 `message` 只有原始內容，例如 `AuthRequired` 沒有 message）。
@@ -132,9 +132,9 @@
 - 分頁：每頁 5、10、20 筆（預設 10），存在 localStorage 的 `megaload.history.pageSize`；分頁狀態放在 `historyStore`，計算邏輯在 `src/utils/pagination.ts`，分頁列為 `PaginationBar.vue`（記錄超過 5 筆才顯示）。
 - 測試：cargo test 95 項、前端 87 項；22. Checkpoint 已在 App 中以 23 筆測試記錄實測。
 
-**下一步**：
-1. 檢查 `v0.1.2` 的 Draft Release 附件（`.msi`、`-setup.exe`、`_aarch64.dmg`、`_x64.dmg`），並在 Windows 與 Apple Silicon 上實際安裝測試。
-2. 尚待驗證：Windows 版的取消下載是否會留下 yt-dlp 子程序；`parse_video` 給格式正確但不存在的網址（tasks.md 6. Checkpoint）。
+**專案暫告完成（2026-12-29）**：tasks.md 的必做項目全部勾選，最新發布版本為 `v0.1.6`。日後若要繼續，可考慮：
+1. 在 Windows 與 Apple Silicon 上實際安裝測試發布的安裝檔。
+2. 尚待驗證：Windows 版的取消下載是否會留下 yt-dlp 子程序。
 3. 選用的 Rust property test（tasks.md 1.5、3.3、4.2、5.2、7.2、7.4）尚未以 proptest 實作。Property 6、11 已在前端 store 以 fast-check 涵蓋。
 
 ## 測試時的注意事項
