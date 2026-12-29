@@ -134,7 +134,7 @@
     - 在 `main.rs` 的 `invoke_handler!` 宏中掛載 `parse_video`、`start_download`、`cancel_download`、`select_folder`、`open_folder`
     - _Requirements: 2.1, 3.3, 4.1, 5.3_
 
-- [ ] 6. Checkpoint — 確認後端 Commands 可正常呼叫
+- [x] 6. Checkpoint — 確認後端 Commands 可正常呼叫
   - 以 Tauri dev console 手動測試 `parse_video`（有效 URL 與無效 URL）
   - 確認 `select_folder` 開啟對話框，`open_folder` 開啟檔案總管
   - 確認所有 Rust 測試通過，如有問題請向使用者反映。
